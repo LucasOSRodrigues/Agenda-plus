@@ -16,7 +16,7 @@ import { ROTAS } from './rotas';
 // Solicitações do paciente, da consulta mais próxima para a mais distante
 // Cada uma volta com Médico, Clinica e HoraFim, para a tela mostrar os detalhes
 export async function listarSolicitacoesDoPaciente(): Promise<SolicitacaoDetalhada[]> {
-  const resposta = await fetch(ROTAS.solicitacoes);
+  const resposta = await fetch(ROTAS.solicitacoes, { credentials: 'include', cache: 'no-store' });
   if (!resposta.ok) throw new Error((await resposta.json()).erro);
   return resposta.json();
 }
@@ -24,7 +24,7 @@ export async function listarSolicitacoesDoPaciente(): Promise<SolicitacaoDetalha
 // Chaves ("Médico-Data-HoraInicio") dos horários que o paciente já solicitou
 // A tela de horários usa isso para trocar o botão "Solicitar" por "Solicitado"
 export async function listarChavesSolicitadas(): Promise<string[]> {
-  const resposta = await fetch(ROTAS.chavesSolicitadas);
+  const resposta = await fetch(ROTAS.chavesSolicitadas, { credentials: 'include', cache: 'no-store' });
   if (!resposta.ok) throw new Error((await resposta.json()).erro);
   return resposta.json();
 }
@@ -33,6 +33,7 @@ export async function listarChavesSolicitadas(): Promise<string[]> {
 // Envia só a chave do horário (Médico + Data + HoraInicio), que é o que a API precisa
 export async function solicitarAgendamento(horario: ChaveHorario): Promise<Solicitacao> {
   const resposta = await fetch(ROTAS.solicitacoes, {
+    credentials: 'include',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -47,7 +48,7 @@ export async function solicitarAgendamento(horario: ChaveHorario): Promise<Solic
 
 // Cancela uma solicitação que ainda está pendente
 export async function cancelarSolicitacao(codigo: number): Promise<void> {
-  const resposta = await fetch(ROTAS.solicitacao(codigo), { method: 'DELETE' });
+  const resposta = await fetch(ROTAS.solicitacao(codigo), { credentials: 'include', method: 'DELETE' });
   if (!resposta.ok) throw new Error((await resposta.json()).erro);
 }
 
@@ -57,7 +58,7 @@ export async function listarSolicitacoesGerenciamento(
   status?: StatusSolicitacao,
 ): Promise<SolicitacaoGerenciamento[]> {
   const query = status ? `?${new URLSearchParams({ Status: status })}` : '';
-  const resposta = await fetch(`${ROTAS.solicitacoesGerenciamento}${query}`);
+  const resposta = await fetch(`${ROTAS.solicitacoesGerenciamento}${query}`, { credentials: 'include', cache: 'no-store' });
   if (!resposta.ok) throw new Error((await resposta.json()).erro);
   return resposta.json();
 }
@@ -68,6 +69,7 @@ export async function confirmarOuRecusarSolicitacao(
   decisao: DecisaoSolicitacao,
 ): Promise<SolicitacaoGerenciamento> {
   const resposta = await fetch(ROTAS.solicitacaoGerenciamento(codigo), {
+    credentials: 'include',
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(decisao),

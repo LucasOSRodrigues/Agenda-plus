@@ -5,6 +5,7 @@ import { ErroHttp } from './erros.js';
 import rotasHorarios from './routes/horarios.js';
 import rotasSolicitacoes from './routes/solicitacoes.js';
 import rotasPacientes from './routes/pacientes.js';
+import rotasSessao from './routes/sessao.js';
 import rotasEquipe from './routes/equipe.js';
 
 const app = express();
@@ -14,7 +15,7 @@ const app = express();
 // Não revela o framework no cabeçalho X-Powered-By
 app.disable('x-powered-by');
 
-app.use(cors({ origin: process.env.FRONTEND_URL }));
+app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:3000', credentials: true }));
 app.use(express.json());
 
 // Usada para verificar se a API está no ar
@@ -25,6 +26,7 @@ app.get('/health', (_req, res) => {
 app.use(rotasHorarios);
 app.use(rotasSolicitacoes);
 app.use(rotasPacientes);
+app.use(rotasSessao);
 app.use(rotasEquipe);
 
 // Nenhuma rota atendeu à requisição

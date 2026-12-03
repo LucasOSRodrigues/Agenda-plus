@@ -1,8 +1,10 @@
 // Rota de cadastro da equipe da clínica: médicos e secretários (H14)
 //
-// Provisório: ainda não há login, então qualquer pessoa que saiba o endereço consegue
-// cadastrar. Quando a autenticação existir, esta rota deve aceitar só o administrador (RNF03).
+// Com PostgreSQL, o cadastro exige sessão de administrador.
 import { Router } from 'express';
+import { banco } from '../database.js';
+import { exigirSessao } from './sessao.js';
+import { cadastrarEquipeNoBanco } from '../services/equipe-postgres.js';
 import { ErroHttp } from '../erros.js';
 import { cadastrarMembroEquipe } from '../services/equipe.js';
 import {
@@ -52,8 +54,8 @@ function lerDadosCadastro(corpo: unknown): DadosCadastroEquipe {
     throw new ErroHttp(400, `A senha deve ter pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`);
   }
 
-  const base = { Nome, CPF, 'E-mail': email, Telefone, Senha };
-  if (Papel === 'Secretário') return { ...base, Papel };
+  const base = { Nome, CPF, 'E-mail': email, Telefone, Senha, DataNascimento: texto(bruto.DataNascimento) };
+  if (Papel === 'Secretário') return { ...base, Papel, Salario: texto(bruto.Salario) };
 
   // Só o médico tem CRM, UF do CRM e especialidade
   const CRM = soNumeros(texto(bruto.CRM));
@@ -71,7 +73,11 @@ function lerDadosCadastro(corpo: unknown): DadosCadastroEquipe {
 // Corpo: { "Papel": "Médico" | "Secretário", "Nome", "CPF", "E-mail", "Telefone", "Senha" }
 // Para médico, também: "CRM", "UFCRM" e "Especialidade"
 router.post('/equipe', async (req, res) => {
-  const membro = await cadastrarMembroEquipe(lerDadosCadastro(req.body));
+  const administrador = banco ? await exigirSessao(req, 'administrador') : undefined;
+  const dados = lerDadosCadastro(req.body);
+  const membro = await (administrador === undefined
+    ? cadastrarMembroEquipe(dados)
+    : cadastrarEquipeNoBanco(dados, administrador));
   res.status(201).json(membro);
 });
 

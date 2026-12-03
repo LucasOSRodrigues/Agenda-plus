@@ -3,15 +3,33 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { consultarSessao, entrar } from '../services/sessao';
 
 export default function LoginPage() {
   const router = useRouter();
 
-  // Provisório: ainda não há autenticação, qualquer valor entra
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState('');
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push('/inicio');
+    const dados = new FormData(event.currentTarget);
+    setErro('');
+    setEnviando(true);
+    try {
+      await entrar(String(dados.get('cpf') ?? ''), String(dados.get('password') ?? ''));
+      const resposta = await consultarSessao();
+      if (!resposta.ok) throw new Error('Não foi possível consultar a sessão.');
+      const { Papel } = await resposta.json();
+      if (Papel === 'Administrador') router.replace('/administracao/equipe');
+      else if (Papel === 'Secretário') router.replace('/gerenciamento/horarios');
+      else router.replace('/inicio');
+    } catch (falha) {
+      setErro(falha instanceof Error ? falha.message : 'Não foi possível entrar.');
+    } finally {
+      setEnviando(false);
+    }
   }
 
   return (
@@ -24,7 +42,7 @@ export default function LoginPage() {
         <h1 id="login-title">Entre na sua conta</h1>
         <p className="description">Bem-vindo! Acesse o sistema para continuar.</p>
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit}>
           <div className="field">
             <label htmlFor="cpf">CPF</label>
             <input
@@ -53,7 +71,8 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit">Entrar</button>
+          <button type="submit" disabled={enviando}>{enviando ? 'Entrando...' : 'Entrar'}</button>
+          {erro && <p className="aviso aviso-erro" role="alert">{erro}</p>}
         </form>
                 <p className="form-message">
           Ainda não tem conta? <Link href="/cadastro">Cadastre-se</Link>

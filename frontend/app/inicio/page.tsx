@@ -5,6 +5,9 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { consultarSessao, sair } from '../../services/sessao';
 
 // Atalhos do portal do paciente (H03 a H06)
 // disponivel = false: a tela ainda não existe, então o card aparece desabilitado
@@ -30,6 +33,42 @@ const ATALHOS = [
 ];
 
 export default function InicioPage() {
+  const router = useRouter();
+  const [nome, setNome] = useState('');
+  const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    let ativo = true;
+    async function carregarSessao() {
+      try {
+        const resposta = await consultarSessao();
+        if (!ativo) return;
+        if (resposta.status === 401) {
+          router.replace('/');
+          return;
+        }
+        if (!resposta.ok) throw new Error();
+        const usuario: { Nome: string } = await resposta.json();
+        if (ativo) setNome(usuario.Nome);
+      } catch {
+        if (ativo) setErro('Não foi possível verificar sua sessão.');
+      }
+    }
+    void carregarSessao();
+    return () => { ativo = false; };
+  }, [router]);
+
+  async function encerrarSessao() {
+    try {
+      await sair();
+      router.replace('/');
+    } catch {
+      setErro('Não foi possível encerrar a sessão.');
+    }
+  }
+
+  if (!nome) return <main className="inicio-page"><p role="status">{erro || 'Verificando sessão...'}</p></main>;
+
   return (
     <main className="inicio-page">
       <section className="inicio-card" aria-labelledby="inicio-title">
@@ -38,14 +77,13 @@ export default function InicioPage() {
             <span className="brand-name">Agenda</span>
             <Image src="/agenda-plus-transparent.png" alt="" width={28} height={28} />
           </div>
-          <Link href="/" className="inicio-sair">
-            Sair
-          </Link>
+          <button type="button" className="inicio-sair" onClick={encerrarSessao}>Sair</button>
         </header>
 
-        <h1 id="inicio-title">Olá, bem-vindo!</h1>
+        <h1 id="inicio-title">Olá, {nome}!</h1>
         <p className="description">O que você quer fazer hoje?</p>
 
+        {erro && <p role="alert">{erro}</p>}
         <ul className="atalhos">
           {ATALHOS.map((atalho) => (
             <li key={atalho.href}>

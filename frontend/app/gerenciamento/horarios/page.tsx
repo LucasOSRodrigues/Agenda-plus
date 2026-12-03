@@ -6,6 +6,8 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { sair } from '../../../services/sessao';
 import {
   alterarStatusHorario,
   cadastrarHorario,
@@ -85,6 +87,16 @@ export default function GerenciamentoHorariosPage() {
   const [formulario, setFormulario] = useState<FormularioHorario>(FORMULARIO_VAZIO);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const router = useRouter();
+
+  async function encerrarSessao() {
+    try {
+      await sair();
+      router.replace('/');
+    } catch {
+      setErro('Não foi possível encerrar a sessão. Tente novamente.');
+    }
+  }
   const [hoje, setHoje] = useState('');
   const [cadastrando, setCadastrando] = useState(false);
   // Chave do horário cujo status está sendo alterado
@@ -215,9 +227,9 @@ export default function GerenciamentoHorariosPage() {
         </p>
 
         <nav className="links-nav" aria-label="Navegação">
-          <Link href="/inicio" className="link-nav">
-            Início
-          </Link>
+          <button type="button" className="link-nav" onClick={encerrarSessao}>
+            Sair
+          </button>
           <Link href="/gerenciamento/solicitacoes" className="link-nav">
             Solicitações
           </Link>

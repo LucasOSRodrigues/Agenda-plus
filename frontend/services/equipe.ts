@@ -8,6 +8,7 @@ import { ROTAS } from './rotas';
 // Cadastra o médico ou secretário. A resposta não traz a senha
 export async function cadastrarMembroEquipe(dados: DadosCadastroEquipe): Promise<MembroEquipe> {
   const resposta = await fetch(ROTAS.equipe, {
+    credentials: 'include',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dados),
