@@ -150,3 +150,40 @@ export type MembroEquipe = {
   Telefone: string;
   Papel: PapelEquipe;
 };
+
+export type StatusReserva = 'Pendente' | 'Confirmada' | 'Recusada';
+
+export type RefMedicamento = { Código: number };
+
+export type Medicamento = {
+  Código: number;
+  Nome: string;
+  Dosagem: number;
+  ExigeReceita: boolean;
+};
+
+// Relacionamento Disponibiliza (Clinica + Medicamento + Quantidade em estoque)
+export type MedicamentoDisponivel = Medicamento & {
+  Clinica: Clinica;
+  Quantidade: number;
+};
+
+// Dados enviados pelo paciente ao solicitar uma reserva (H06)
+export type DadosReservaMedicamento = {
+  Clinica: RefClinica;
+  Medicamento: RefMedicamento;
+  QuantidadeSolicitada: number;
+  DataValidadeReceita?: string; // AAAA-MM-DD (opcional)
+};
+
+// Reserva como volta para a tela do paciente
+export type ReservaDetalhada = {
+  Número: number;
+  Medicamento: Medicamento;
+  Clinica: Clinica;
+  Paciente: RefPaciente;
+  QuantidadeSolicitada: number;
+  DataReserva: string; // AAAA-MM-DD
+  Status: StatusReserva;
+  PossuiReceita: boolean;
+};

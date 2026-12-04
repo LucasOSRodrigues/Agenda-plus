@@ -196,3 +196,135 @@ export const solicitacoes: Solicitacao[] = [
     Justificativa: '',
   },
 ];
+
+import type {
+  DadosReservaMedicamento,
+  Medicamento,
+  MedicamentoDisponivel,
+  ReservaDetalhada,
+} from '@shared/agenda';
+import { ErroHttp } from '../erros.js';
+
+type ItemEstoqueMock = {
+  CNPJ: string;
+  CodigoMedicamento: number;
+  Quantidade: number;
+};
+
+type RegistroReservaMock = ReservaDetalhada & {
+  ArquivoReceita?: Buffer;
+  DataValidadeReceita?: string;
+};
+
+const medicamentosMock: Medicamento[] = [
+  { Código: 1, Nome: 'Amoxicilina', Dosagem: 500, ExigeReceita: true },
+  { Código: 2, Nome: 'Dipirona Sódica', Dosagem: 500, ExigeReceita: false },
+  { Código: 3, Nome: 'Losartana Potássica', Dosagem: 50, ExigeReceita: true },
+  { Código: 4, Nome: 'Paracetamol', Dosagem: 750, ExigeReceita: false },
+];
+
+// Vincula o estoque aos CNPJs já cadastrados no array `clinicas` do mock
+const estoqueMock: ItemEstoqueMock[] = [
+  { CNPJ: clinicas[0]?.CNPJ ?? '11111111000111', CodigoMedicamento: 1, Quantidade: 15 },
+  { CNPJ: clinicas[0]?.CNPJ ?? '11111111000111', CodigoMedicamento: 2, Quantidade: 40 },
+  { CNPJ: clinicas[0]?.CNPJ ?? '11111111000111', CodigoMedicamento: 3, Quantidade: 10 },
+  { CNPJ: clinicas[1]?.CNPJ ?? clinicas[0]?.CNPJ ?? '11111111000111', CodigoMedicamento: 4, Quantidade: 25 },
+];
+
+const reservasMock: RegistroReservaMock[] = [];
+let proximoNumeroReserva = 1;
+
+function sanitizarReserva(registro: RegistroReservaMock): ReservaDetalhada {
+  const { ArquivoReceita: _arquivo, DataValidadeReceita: _validade, ...reserva } = registro;
+  return reserva;
+}
+
+export function medicamentosDisponiveisNoMock(cnpj?: string): MedicamentoDisponivel[] {
+  return estoqueMock
+    .filter((item) => !cnpj || item.CNPJ === cnpj)
+    .map((item) => {
+      const medicamento = medicamentosMock.find((m) => m.Código === item.CodigoMedicamento);
+      const clinica = clinicas.find((c) => c.CNPJ === item.CNPJ);
+      if (!medicamento || !clinica) return null;
+
+      const totalPendente = reservasMock
+        .filter(
+          (r) =>
+            r.Clinica.CNPJ === item.CNPJ &&
+            r.Medicamento.Código === item.CodigoMedicamento &&
+            r.Status === 'Pendente',
+        )
+        .reduce((soma, r) => soma + r.QuantidadeSolicitada, 0);
+
+      const quantidadeDisponivel = Math.max(item.Quantidade - totalPendente, 0);
+      if (quantidadeDisponivel <= 0) return null;
+
+      return {
+        ...medicamento,
+        Clinica: clinica,
+        Quantidade: quantidadeDisponivel,
+      };
+    })
+    .filter((item): item is MedicamentoDisponivel => item !== null)
+    .sort((a, b) => a.Nome.localeCompare(b.Nome) || a.Clinica.Nome.localeCompare(b.Clinica.Nome));
+}
+export function reservasDoPacienteNoMock(paciente: number): ReservaDetalhada[] {
+  return reservasMock
+    .filter((r) => r.Paciente.Código === paciente)
+    .map(sanitizarReserva)
+    .sort((a, b) => b.DataReserva.localeCompare(a.DataReserva) || b.Número - a.Número);
+}
+
+export function reservarMedicamentoNoMock(
+  dados: DadosReservaMedicamento,
+  paciente: number,
+  arquivoReceita?: Buffer,
+): ReservaDetalhada {
+  if (!Number.isInteger(dados.QuantidadeSolicitada) || dados.QuantidadeSolicitada <= 0) {
+    throw new ErroHttp(400, 'A quantidade solicitada deve ser maior que zero.');
+  }
+
+  const itemEstoque = estoqueMock.find(
+    (e) => e.CNPJ === dados.Clinica.CNPJ && e.CodigoMedicamento === dados.Medicamento.Código,
+  );
+  const medicamento = medicamentosMock.find((m) => m.Código === dados.Medicamento.Código);
+  const clinica = clinicas.find((c) => c.CNPJ === dados.Clinica.CNPJ);
+
+  if (!itemEstoque || !medicamento || !clinica) {
+    throw new ErroHttp(404, 'Medicamento não encontrado nesta clínica.');
+  }
+
+  if (medicamento.ExigeReceita && !arquivoReceita) {
+    throw new ErroHttp(400, 'Este medicamento exige o envio da receita médica.');
+  }
+
+  const totalPendente = reservasMock
+    .filter(
+      (r) =>
+        r.Clinica.CNPJ === dados.Clinica.CNPJ &&
+        r.Medicamento.Código === dados.Medicamento.Código &&
+        r.Status === 'Pendente',
+    )
+    .reduce((soma, r) => soma + r.QuantidadeSolicitada, 0);
+
+  const disponivelReal = itemEstoque.Quantidade - totalPendente;
+  if (disponivelReal < dados.QuantidadeSolicitada) {
+    throw new ErroHttp(409, 'Quantidade indisponível em estoque para reserva.');
+  }
+
+  const novaReserva: RegistroReservaMock = {
+    Número: proximoNumeroReserva++,
+    Medicamento: medicamento,
+    Clinica: clinica,
+    Paciente: { Código: paciente },
+    QuantidadeSolicitada: dados.QuantidadeSolicitada,
+    DataReserva: new Date().toISOString().slice(0, 10),
+    Status: 'Pendente',
+    PossuiReceita: Boolean(arquivoReceita),
+    ArquivoReceita: arquivoReceita,
+    DataValidadeReceita: dados.DataValidadeReceita,
+  };
+
+  reservasMock.push(novaReserva);
+  return sanitizarReserva(novaReserva);
+}

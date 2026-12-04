@@ -16,6 +16,7 @@ const MENU = {
   paciente: [
     { href: '/inicio', texto: 'Início' },
     { href: '/horarios', texto: 'Horários' },
+    { href: '/medicamentos', texto: 'Medicamentos' },
     { href: '/solicitacoes', texto: 'Minhas solicitações', destaque: true },
     { href: '/', texto: 'Sair' },
   ],
