@@ -7,10 +7,9 @@ import rotasSolicitacoes from './routes/solicitacoes.js';
 import rotasPacientes from './routes/pacientes.js';
 import rotasSessao from './routes/sessao.js';
 import rotasEquipe from './routes/equipe.js';
+import { rotasReservas } from './routes/reservas.js';
 
 const app = express();
-
-
 
 // Não revela o framework no cabeçalho X-Powered-By
 app.disable('x-powered-by');
@@ -28,12 +27,12 @@ app.use(rotasSolicitacoes);
 app.use(rotasPacientes);
 app.use(rotasSessao);
 app.use(rotasEquipe);
+app.use(rotasReservas);
 
 // Nenhuma rota atendeu à requisição
 app.use((_req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada.' });
 });
-
 
 app.use((erro: unknown, _req: Request, res: Response, _next: NextFunction) => {
   // Erros esperados (regra de negócio, validação) voltam com a mensagem para o cliente
