@@ -1,5 +1,11 @@
 // Rotas de consulta de horários e das opções dos filtros
 import { Router } from 'express';
+import { banco } from '../database.js';
+import { exigirSessao } from './sessao.js';
+import {
+  alterarHorarioNoBanco, cadastrarHorarioNoBanco, clinicasNoBanco,
+  especialidadesNoBanco, horariosNoBanco, medicosNoBanco,
+} from '../services/agendamentos-postgres.js';
 import { ErroHttp } from '../erros.js';
 import {
   alterarStatusHorario,
@@ -85,25 +91,30 @@ function lerAlteracaoStatus(corpo: unknown): AlteracaoStatusHorario {
 }
 
 // GET /gerenciamento/horarios: todos os horários para o gerenciamento da secretária
-router.get('/gerenciamento/horarios', async (_req, res) => {
-  res.json(await listarHorariosGerenciamento());
+router.get('/gerenciamento/horarios', async (req, res) => {
+  if (banco) await exigirSessao(req, 'secretario');
+  res.json(await (banco ? horariosNoBanco() : listarHorariosGerenciamento()));
 });
 
 // POST /gerenciamento/horarios: cadastra um horário inicialmente bloqueado
 router.post('/gerenciamento/horarios', async (req, res) => {
-  const novo = await cadastrarHorario(lerDadosCadastro(req.body));
+  if (banco) await exigirSessao(req, 'secretario');
+  const dados = lerDadosCadastro(req.body);
+  const novo = await (banco ? cadastrarHorarioNoBanco(dados) : cadastrarHorario(dados));
   res.status(201).json(novo);
 });
 
 // PATCH /gerenciamento/horarios/status: libera ou bloqueia um horário existente
 router.patch('/gerenciamento/horarios/status', async (req, res) => {
-  res.json(await alterarStatusHorario(lerAlteracaoStatus(req.body)));
+  if (banco) await exigirSessao(req, 'secretario');
+  const dados = lerAlteracaoStatus(req.body);
+  res.json(await (banco ? alterarHorarioNoBanco(dados) : alterarStatusHorario(dados)));
 });
 
 // GET /horarios?CNPJ=...&Especialidade=...&Data=AAAA-MM-DD
 // Horários disponíveis, com Médico e Clinica completos. Todos os filtros são opcionais
 router.get('/horarios', async (req, res) => {
-  const horarios = await buscarHorariosDisponiveis({
+  const horarios = await (banco ? horariosNoBanco : buscarHorariosDisponiveis)({
     CNPJ: textoDaQuery(req.query.CNPJ),
     Especialidade: textoDaQuery(req.query.Especialidade),
     Data: textoDaQuery(req.query.Data),
@@ -113,17 +124,17 @@ router.get('/horarios', async (req, res) => {
 
 // GET /clinicas: opções do filtro de clínica
 router.get('/clinicas', async (_req, res) => {
-  res.json(await listarClinicas());
+  res.json(await (banco ? clinicasNoBanco() : listarClinicas()));
 });
 
 // GET /medicos: opções do campo de médico no cadastro de horários
 router.get('/medicos', async (_req, res) => {
-  res.json(await listarMedicos());
+  res.json(await (banco ? medicosNoBanco() : listarMedicos()));
 });
 
 // GET /especialidades: opções do filtro de especialidade
 router.get('/especialidades', async (_req, res) => {
-  res.json(await listarEspecialidades());
+  res.json(await (banco ? especialidadesNoBanco() : listarEspecialidades()));
 });
 
 export default router;

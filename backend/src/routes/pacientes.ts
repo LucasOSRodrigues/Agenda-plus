@@ -31,6 +31,7 @@ function lerDadosCadastro(corpo: unknown): DadosCadastroPaciente {
   const Telefone = soNumeros(texto(bruto.Telefone));
   const DataNascimento = texto(bruto.DataNascimento);
   // A senha não leva trim: espaços fazem parte dela
+  const CNS = soNumeros(texto(bruto.CNS)) || undefined;
   const Senha = typeof bruto.Senha === 'string' ? bruto.Senha : '';
 
   if (!Nome || !CPF || !email || !Telefone || !DataNascimento || !Senha) {
@@ -48,7 +49,9 @@ function lerDadosCadastro(corpo: unknown): DadosCadastroPaciente {
     throw new ErroHttp(400, `A senha deve ter pelo menos ${TAMANHO_MINIMO_SENHA} caracteres.`);
   }
 
-  return { Nome, CPF, 'E-mail': email, Telefone, DataNascimento, Senha };
+  if (Senha.length > 1024) throw new ErroHttp(400, "Senha muito longa.");
+
+  return { CNS, Nome, CPF, 'E-mail': email, Telefone, DataNascimento, Senha };
 }
 
 // POST /pacientes: cadastra um paciente

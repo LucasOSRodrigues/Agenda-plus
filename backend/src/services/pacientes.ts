@@ -3,6 +3,8 @@
 // Quando o banco existir, basta trocar o corpo desta função e manter a assinatura.
 
 import { pacientes as pacientesFicticios } from '../mocks/banco.js';
+import { banco } from '../database.js';
+import { cadastrarPacienteNoBanco } from './pacientes-postgres.js';
 import { ErroHttp } from '../erros.js';
 import { gerarHashSenha } from '../senhas.js';
 import type { DadosCadastroPaciente, Paciente } from '@shared/agenda';
@@ -25,6 +27,8 @@ export function existePacienteComEmail(email: string): boolean {
 
 // Cadastra o paciente, recusando CPF ou e-mail que já existem
 export async function cadastrarPaciente(dados: DadosCadastroPaciente): Promise<Paciente> {
+  if (banco) return cadastrarPacienteNoBanco(banco, dados);
+  if (process.env.NODE_ENV !== "test") throw new ErroHttp(503, "Banco de dados indisponível para cadastro.");
   if (pacientes.some((p) => p.CPF === dados.CPF)) {
     throw new ErroHttp(409, 'Já existe um cadastro com este CPF.');
   }
@@ -34,7 +38,7 @@ export async function cadastrarPaciente(dados: DadosCadastroPaciente): Promise<P
     throw new ErroHttp(409, 'Já existe um cadastro com este e-mail.');
   }
 
-  const { Senha, ...dadosPessoais } = dados;
+  const { Senha, CNS: _cns, ...dadosPessoais } = dados;
   const novo: PacienteArmazenado = {
     Código: proximoCodigo++,
     ...dadosPessoais,

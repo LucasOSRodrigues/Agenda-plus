@@ -4,6 +4,9 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 export const ROTAS = {
+  login: `${API_URL}/login`,
+  sessao: `${API_URL}/sessao`,
+  logout: `${API_URL}/logout`,
   horarios: `${API_URL}/horarios`,
   horariosGerenciamento: `${API_URL}/gerenciamento/horarios`,
   statusHorarioGerenciamento: `${API_URL}/gerenciamento/horarios/status`,

@@ -7,6 +7,9 @@
 // Quando a autenticação existir, ela deve ser liberada só para o administrador.
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { sair } from '../../../services/sessao';
 import Pagina from '../../componentes/pagina';
 import { cadastrarMembroEquipe } from '../../../services/equipe';
 import { listarEspecialidades } from '../../../services/horarios';
@@ -17,6 +20,8 @@ type Formulario = {
   Papel: PapelEquipe;
   Nome: string;
   CPF: string;
+  DataNascimento: string;
+  Salario: string;
   Email: string;
   Telefone: string;
   CRM: string;
@@ -30,6 +35,8 @@ const FORMULARIO_VAZIO: Formulario = {
   Papel: 'Secretário',
   Nome: '',
   CPF: '',
+  DataNascimento: '',
+  Salario: '',
   Email: '',
   Telefone: '',
   CRM: '',
@@ -75,6 +82,17 @@ export default function CadastroEquipePage() {
     };
   }
 
+  const router = useRouter();
+
+  async function encerrarSessao() {
+    try {
+      await sair();
+      router.replace('/');
+    } catch {
+      setAviso({ texto: 'Não foi possível encerrar a sessão. Tente novamente.', sucesso: false });
+    }
+  }
+
   async function handleSubmit(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
     setAviso(null);
@@ -87,6 +105,7 @@ export default function CadastroEquipePage() {
     const base = {
       Nome: formulario.Nome,
       CPF: formulario.CPF,
+      DataNascimento: formulario.DataNascimento,
       'E-mail': formulario.Email,
       Telefone: formulario.Telefone,
       Senha: formulario.Senha,
@@ -100,7 +119,7 @@ export default function CadastroEquipePage() {
           UFCRM: formulario.UFCRM,
           Especialidade: formulario.Especialidade,
         }
-      : { ...base, Papel: 'Secretário' };
+      : { ...base, Papel: 'Secretário', Salario: formulario.Salario };
 
     setEnviando(true);
     try {
@@ -153,6 +172,33 @@ export default function CadastroEquipePage() {
               required
             />
           </div>
+
+          <div className="field">
+            <label htmlFor="nascimento">Data de nascimento</label>
+            <input
+              id="nascimento"
+              type="date"
+              value={formulario.DataNascimento}
+              onChange={atualizar('DataNascimento')}
+              required
+            />
+          </div>
+
+          {!ehMedico && (
+            <div className="field">
+              <label htmlFor="salario">Salário (R$)</label>
+              <input
+                id="salario"
+                type="number"
+                min="0"
+                max="99999999.99"
+                step="0.01"
+                value={formulario.Salario}
+                onChange={atualizar('Salario')}
+                required
+              />
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor="cpf">CPF</label>
@@ -287,6 +333,10 @@ export default function CadastroEquipePage() {
             {aviso.texto}
           </p>
         )}
+
+        <p className="form-message">
+          <button type="button" onClick={encerrarSessao}>Sair</button>
+        </p>
       </section>
     </Pagina>
   );

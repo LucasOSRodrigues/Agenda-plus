@@ -12,6 +12,7 @@ type Aviso = { texto: string; sucesso: boolean };
 type Formulario = {
   Nome: string;
   CPF: string;
+  CNS: string;
   Email: string;
   Telefone: string;
   DataNascimento: string;
@@ -22,6 +23,7 @@ type Formulario = {
 const FORMULARIO_VAZIO: Formulario = {
   Nome: '',
   CPF: '',
+  CNS: '',
   Email: '',
   Telefone: '',
   DataNascimento: '',
@@ -58,6 +60,7 @@ export default function CadastroPage() {
       await cadastrarPaciente({
         Nome: formulario.Nome,
         CPF: formulario.CPF,
+        CNS: formulario.CNS,
         'E-mail': formulario.Email,
         Telefone: formulario.Telefone,
         DataNascimento: formulario.DataNascimento,
@@ -108,6 +111,21 @@ export default function CadastroPage() {
               title="Informe os 11 números do CPF, sem pontos ou traço."
               value={formulario.CPF}
               onChange={atualizar('CPF', true)}
+              required
+            />
+          </div>
+
+          <div className="field">
+            <label htmlFor="cns">Cartão Nacional de Saúde (CNS)</label>
+            <input
+              id="cns"
+              type="text"
+              inputMode="numeric"
+              maxLength={15}
+              pattern="[0-9]{15}"
+              placeholder="15 dígitos"
+              value={formulario.CNS}
+              onChange={atualizar('CNS', true)}
               required
             />
           </div>

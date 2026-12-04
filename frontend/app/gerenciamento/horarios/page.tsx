@@ -4,6 +4,10 @@
 // Mostra todos os horários e permite que a secretária libere ou bloqueie cada um (H09)
 
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { sair } from '../../../services/sessao';
 import Pagina from '../../componentes/pagina';
 import {
   alterarStatusHorario,
@@ -84,6 +88,16 @@ export default function GerenciamentoHorariosPage() {
   const [formulario, setFormulario] = useState<FormularioHorario>(FORMULARIO_VAZIO);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
+  const router = useRouter();
+
+  async function encerrarSessao() {
+    try {
+      await sair();
+      router.replace('/');
+    } catch {
+      setErro('Não foi possível encerrar a sessão. Tente novamente.');
+    }
+  }
   const [hoje, setHoje] = useState('');
   const [cadastrando, setCadastrando] = useState(false);
   // Chave do horário cujo status está sendo alterado
@@ -288,6 +302,98 @@ export default function GerenciamentoHorariosPage() {
         </form>
       </section>
 
+        <nav className="links-nav" aria-label="Navegação">
+          <button type="button" className="link-nav" onClick={encerrarSessao}>
+            Sair
+          </button>
+          <Link href="/gerenciamento/solicitacoes" className="link-nav">
+            Solicitações
+          </Link>
+        </nav>
+
+        <section className="cadastro-horario" aria-labelledby="cadastro-horario-title">
+          <h2 id="cadastro-horario-title">Cadastrar horário</h2>
+          <form className="formulario-horario" onSubmit={cadastrar} noValidate>
+            <div className="field">
+              <label htmlFor="cadastro-medico">Médico</label>
+              <select
+                id="cadastro-medico"
+                name="CodigoMedico"
+                value={formulario.CodigoMedico}
+                onChange={alterarCampo}
+                required
+              >
+                <option value="">Selecione</option>
+                {medicos.map((medico) => (
+                  <option key={medico.Código} value={medico.Código}>
+                    {medico.Nome} — {medico.Especialidade}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="cadastro-clinica">Clínica</label>
+              <select
+                id="cadastro-clinica"
+                name="CNPJ"
+                value={formulario.CNPJ}
+                onChange={alterarCampo}
+                required
+              >
+                <option value="">Selecione</option>
+                {clinicas.map((clinica) => (
+                  <option key={clinica.CNPJ} value={clinica.CNPJ}>
+                    {clinica.Nome}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="field">
+              <label htmlFor="cadastro-data">Data</label>
+              <input
+                id="cadastro-data"
+                name="Data"
+                type="date"
+                min={hoje || undefined}
+                value={formulario.Data}
+                onChange={alterarCampo}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="cadastro-hora-inicio">Hora inicial</label>
+              <input
+                id="cadastro-hora-inicio"
+                name="HoraInicio"
+                type="time"
+                value={formulario.HoraInicio}
+                onChange={alterarCampo}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="cadastro-hora-fim">Hora final</label>
+              <input
+                id="cadastro-hora-fim"
+                name="HoraFim"
+                type="time"
+                value={formulario.HoraFim}
+                onChange={alterarCampo}
+                required
+              />
+            </div>
+
+            <div className="cadastro-acoes">
+              <button type="submit" className="botao-cadastrar" disabled={cadastrando}>
+                {cadastrando ? 'Cadastrando...' : 'Cadastrar horário'}
+              </button>
+            </div>
+          </form>
+        </section>
       <section aria-labelledby="gerenciamento-horarios-title">
         <h2 id="gerenciamento-horarios-title" className="titulo-secao">Horários cadastrados</h2>
 

@@ -13,7 +13,7 @@ import { ROTAS } from './rotas';
 
 // Todos os horários usados pela tela de gerenciamento da secretária
 export async function listarHorariosGerenciamento(): Promise<HorarioDetalhado[]> {
-  const resposta = await fetch(ROTAS.horariosGerenciamento);
+  const resposta = await fetch(ROTAS.horariosGerenciamento, { credentials: 'include', cache: 'no-store' });
   if (!resposta.ok) throw new Error((await resposta.json()).erro);
   return resposta.json();
 }
@@ -23,6 +23,7 @@ export async function alterarStatusHorario(
   alteracao: AlteracaoStatusHorario,
 ): Promise<HorarioDetalhado> {
   const resposta = await fetch(ROTAS.statusHorarioGerenciamento, {
+    credentials: 'include',
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(alteracao),
@@ -36,6 +37,7 @@ export async function cadastrarHorario(
   dados: DadosCadastroHorario,
 ): Promise<HorarioDetalhado> {
   const resposta = await fetch(ROTAS.horariosGerenciamento, {
+    credentials: 'include',
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(dados),
