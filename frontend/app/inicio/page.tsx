@@ -8,6 +8,7 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { consultarSessao, sair } from '../../services/sessao';
+import Pagina from '../componentes/pagina';
 
 // Atalhos do portal do paciente (H03 a H06)
 // disponivel = false: a tela ainda não existe, então o card aparece desabilitado
@@ -84,6 +85,9 @@ export default function InicioPage() {
         <p className="description">O que você quer fazer hoje?</p>
 
         {erro && <p role="alert">{erro}</p>}
+    <Pagina area="paciente" titulo="Olá, bem-vindo!" descricao="O que você quer fazer hoje?">
+      <section aria-labelledby="atalhos-title">
+        <h2 id="atalhos-title" className="titulo-secao">Serviços</h2>
         <ul className="atalhos">
           {ATALHOS.map((atalho) => (
             <li key={atalho.href}>
@@ -103,6 +107,6 @@ export default function InicioPage() {
           ))}
         </ul>
       </section>
-    </main>
+    </Pagina>
   );
 }
