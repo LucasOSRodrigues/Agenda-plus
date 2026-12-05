@@ -1,5 +1,23 @@
 # PostgreSQL do Agenda+
 
+## Jeito rápido (Linux, banco novo e vazio)
+
+Com o PostgreSQL rodando (`systemctl status postgresql`) e o usuário `postgres` com senha `postgres`:
+
+```bash
+bash backend/database/preparar-banco-local.sh
+```
+
+O script cria o banco `agenda_plus`, aplica na ordem `AgendaBD`, `03_web`, `04_agendamentos`, `05_views_agendamentos`, `06_reservas_medicamentos`, `07_conta_ativa` e `dados-horarios`, e cria as contas de teste. Se o banco já existir, ele não mexe nele. Depois copie `backend/.env.example` para `backend/.env`.
+
+Contas de teste: veja `contas-de-teste.ts` (paciente: CPF `52998224725`, senha `12345678`).
+
+## Contas inativas (H01)
+
+`07_conta_ativa.sql` adiciona `usuario.ativo`. Sem ele, o login e a consulta de sessão falham. Para desativar ou reativar: `UPDATE usuario SET ativo = false WHERE cpf = '...';` (e `true` para reativar). A sessão aberta de uma conta desativada deixa de valer na próxima requisição.
+
+## Passo a passo manual (Windows/PowerShell)
+
 Crie um banco local vazio chamado `agendabd`. A partir da raiz do repo, rode
 os scripts em ordem. No PowerShell, substitua `psql` pelo caminho completo
 de `psql.exe` se ele não estiver no PATH.
