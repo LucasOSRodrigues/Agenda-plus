@@ -24,8 +24,9 @@ export async function exigirSessao(req: Request, papel: 'paciente' | 'secretario
   if (!banco || !token) throw new ErroHttp(401, 'Entre na sua conta.');
   const { rows: [usuario] } = await banco.query<{ codigo: number; permitido: boolean }>(
     `SELECT s.codusuario AS codigo, r.codigo IS NOT NULL AS permitido
-     FROM sessao_web s LEFT JOIN ${papel} r ON r.codigo = s.codusuario
-     WHERE s.token_hash = $1 AND s.expira_em > now()`,
+     FROM sessao_web s JOIN usuario u ON u.codigo = s.codusuario
+     LEFT JOIN ${papel} r ON r.codigo = s.codusuario
+     WHERE s.token_hash = $1 AND s.expira_em > now() AND u.ativo`,
     [hashToken(token)],
   );
   if (!usuario) throw new ErroHttp(401, 'Entre na sua conta.');
@@ -42,13 +43,15 @@ router.post('/login', async (req, res) => {
     throw new ErroHttp(400, 'Informe um CPF válido e a senha.');
   }
 
-  const { rows: [usuario] } = await banco.query<{ codigo: number; senha: string }>(
-    'SELECT u.codigo, u.senha FROM usuario u WHERE u.cpf = $1 AND (EXISTS (SELECT 1 FROM paciente p WHERE p.codigo = u.codigo) OR EXISTS (SELECT 1 FROM secretario s WHERE s.codigo = u.codigo) OR EXISTS (SELECT 1 FROM administrador a WHERE a.codigo = u.codigo))',
+  const { rows: [usuario] } = await banco.query<{ codigo: number; senha: string; ativo: boolean }>(
+    'SELECT u.codigo, u.senha, u.ativo FROM usuario u WHERE u.cpf = $1 AND (EXISTS (SELECT 1 FROM paciente p WHERE p.codigo = u.codigo) OR EXISTS (SELECT 1 FROM secretario s WHERE s.codigo = u.codigo) OR EXISTS (SELECT 1 FROM administrador a WHERE a.codigo = u.codigo))',
     [cpf],
   );
   if (!verificarSenha(Senha, usuario?.senha ?? hashInexistente) || !usuario) {
     throw new ErroHttp(401, 'CPF ou senha inválidos.');
   }
+  // Só quem acertou a senha fica sabendo que a conta está inativa
+  if (!usuario.ativo) throw new ErroHttp(403, 'Conta inativa. Procure a clínica.');
 
   const anterior = tokenDaSessao(req);
   const token = randomBytes(32).toString('hex');
@@ -64,7 +67,7 @@ router.get('/sessao', async (req, res) => {
   const token = tokenDaSessao(req);
   if (!banco || !token) throw new ErroHttp(401, 'Entre na sua conta.');
   const { rows: [usuario] } = await banco.query<{ Nome: string; Papel: string }>(
-    `SELECT u.nome AS "Nome", CASE WHEN EXISTS (SELECT 1 FROM administrador a WHERE a.codigo = u.codigo) THEN 'Administrador' WHEN EXISTS (SELECT 1 FROM secretario t WHERE t.codigo = u.codigo) THEN 'Secretário' ELSE 'Paciente' END AS "Papel" FROM sessao_web s JOIN usuario u ON u.codigo = s.codusuario WHERE s.token_hash = $1 AND s.expira_em > now()`,
+    `SELECT u.nome AS "Nome", CASE WHEN EXISTS (SELECT 1 FROM administrador a WHERE a.codigo = u.codigo) THEN 'Administrador' WHEN EXISTS (SELECT 1 FROM secretario t WHERE t.codigo = u.codigo) THEN 'Secretário' ELSE 'Paciente' END AS "Papel" FROM sessao_web s JOIN usuario u ON u.codigo = s.codusuario WHERE s.token_hash = $1 AND s.expira_em > now() AND u.ativo`,
     [hashToken(token)],
   );
   if (!usuario) throw new ErroHttp(401, 'Entre na sua conta.');
