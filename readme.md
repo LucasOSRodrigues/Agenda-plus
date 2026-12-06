@@ -110,6 +110,19 @@ A tela em que a secretária confirma ou recusa as solicitações fica em `http:/
 
 As chamadas à API ficam em `frontend/services/`, e os caminhos ficam em `frontend/services/rotas.ts`. As páginas só usam as funções dos services.
 
+### Testes de interface
+
+Os testes de interface usam o Selenium para abrir o site no navegador e usar as telas como um usuário. Eles ficam em `frontend/tests/interface/` e precisam do back-end e do front-end rodando. Em outro terminal:
+
+```bash
+cd frontend
+npm run test:interface
+```
+
+Os testes abrem no navegador padrão do computador, se ele for Chrome, Edge ou Firefox. Com outro navegador padrão, eles usam o Chrome. Na primeira execução, o Selenium baixa sozinho o driver do navegador. Para ver o navegador abrindo durante os testes, use `npm run test:interface:mostrar`.
+
+Com o PostgreSQL, o teste de horários bloqueados e reservados é pulado, porque a lista com todos os status exige login da secretaria.
+
 ## Quadro Kanban
 
 (https://github.com/users/LucasOSRodrigues/projects/5)
