@@ -4,7 +4,8 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
-export default defineConfig({
+// Com --mode mostrar (npm run test:interface:mostrar), o navegador abre com janela
+export default defineConfig(({ mode }) => ({
   resolve: {
     alias: {
       // Mesmo atalho do tsconfig.json para os tipos compartilhados
@@ -19,5 +20,6 @@ export default defineConfig({
     hookTimeout: 120_000,
     // Um arquivo de teste por vez, para não abrir vários navegadores juntos
     fileParallelism: false,
+    env: mode === 'mostrar' ? { MOSTRAR_NAVEGADOR: '1' } : {},
   },
-});
+}));
