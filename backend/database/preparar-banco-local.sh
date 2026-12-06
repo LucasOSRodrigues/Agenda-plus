@@ -26,7 +26,7 @@ echo "Criando o banco $BANCO..."
 "${PSQL[@]}" -d postgres -c "CREATE DATABASE $BANCO"
 
 # Ordem importa: cada script depende dos anteriores
-for arquivo in AgendaBD 03_web 04_agendamentos 05_views_agendamentos 06_reservas_medicamentos 07_conta_ativa dados-horarios; do
+for arquivo in AgendaBD 03_web 04_agendamentos 05_views_agendamentos 06_reservas_medicamentos 07_conta_ativa 08_estoque_receitas dados-horarios; do
   echo "Aplicando $arquivo.sql..."
   "${PSQL[@]}" -d "$BANCO" -f "backend/database/$arquivo.sql" || {
     echo "Falhou em $arquivo.sql. Apague o banco (dropdb -h localhost -U postgres $BANCO) e rode de novo."

@@ -8,13 +8,23 @@ Com o PostgreSQL rodando (`systemctl status postgresql`) e o usuário `postgres`
 bash backend/database/preparar-banco-local.sh
 ```
 
-O script cria o banco `agenda_plus`, aplica na ordem `AgendaBD`, `03_web`, `04_agendamentos`, `05_views_agendamentos`, `06_reservas_medicamentos`, `07_conta_ativa` e `dados-horarios`, e cria as contas de teste. Se o banco já existir, ele não mexe nele. Depois copie `backend/.env.example` para `backend/.env`.
+O script cria o banco `agenda_plus`, aplica na ordem `AgendaBD`, `03_web`, `04_agendamentos`, `05_views_agendamentos`, `06_reservas_medicamentos`, `07_conta_ativa`, `08_estoque_receitas` e `dados-horarios`, e cria as contas de teste. Se o banco já existir, ele não mexe nele. Depois copie `backend/.env.example` para `backend/.env`.
 
 Contas de teste: veja `contas-de-teste.ts` (paciente: CPF `52998224725`, senha `12345678`).
 
 ## Contas inativas (H01)
 
 `07_conta_ativa.sql` adiciona `usuario.ativo`. Sem ele, o login e a consulta de sessão falham. Para desativar ou reativar: `UPDATE usuario SET ativo = false WHERE cpf = '...';` (e `true` para reativar). A sessão aberta de uma conta desativada deixa de valer na próxima requisição.
+
+## Estoque e receitas (H11)
+
+`08_estoque_receitas.sql` cria a sequência dos códigos de medicamento, impede medicamento repetido (mesmo nome e dosagem), guarda a justificativa da recusa da reserva e atualiza a view `web_reserva`. Em um banco que já existe, rode só ela, uma vez:
+
+```bash
+psql -h localhost -U postgres -d agenda_plus -v ON_ERROR_STOP=1 -f backend/database/08_estoque_receitas.sql
+```
+
+Se o comando falhar no índice `uq_medicamento_nome_dosagem`, o banco já tem medicamentos repetidos: junte-os antes de rodar de novo.
 
 ## Passo a passo manual (Windows/PowerShell)
 
@@ -26,6 +36,9 @@ de `psql.exe` se ele não estiver no PATH.
 psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/AgendaBD.sql
 psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/03_web.sql
 psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/04_agendamentos.sql
+psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/06_reservas_medicamentos.sql
+psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/07_conta_ativa.sql
+psql -h localhost -U postgres -d agendabd -v ON_ERROR_STOP=1 -f backend/database/08_estoque_receitas.sql
 ```
 
 Se o banco do TP2 já tiver o schema, aplique apenas as migrações pendentes, em ordem, uma vez cada.

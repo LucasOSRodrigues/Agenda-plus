@@ -8,7 +8,8 @@ import {
   listarReservasDoPaciente,
   solicitarReservaMedicamento,
 } from '../services/reservas.js';
-import { uploadReceita } from '../upload.js';
+import { tipoDaReceita, uploadReceita } from '../upload.js';
+import { dataDeHoje, dataValida } from '../validacoes.js';
 
 function processarUploadReceita(req: Request, res: Response, next: NextFunction): void {
   uploadReceita.single('receita')(req, res, (erro: unknown) => {
@@ -82,8 +83,14 @@ rotasReservas.post('/reservas', processarUploadReceita, async (req, res, next) =
       throw new ErroHttp(400, 'Informe uma quantidade solicitada válida.');
     }
 
-    if (dataValidadeReceita && !/^\d{4}-\d{2}-\d{2}$/.test(dataValidadeReceita)) {
-      throw new ErroHttp(400, 'A data de validade da receita deve estar no formato AAAA-MM-DD.');
+    if (dataValidadeReceita && !dataValida(dataValidadeReceita)) {
+      throw new ErroHttp(400, 'A data de validade da receita deve ser uma data válida (AAAA-MM-DD).');
+    }
+    if (dataValidadeReceita && dataValidadeReceita < dataDeHoje()) {
+      throw new ErroHttp(400, 'A receita está vencida. Envie uma receita dentro da validade.');
+    }
+    if (req.file && !tipoDaReceita(req.file.buffer)) {
+      throw new ErroHttp(400, 'A receita deve ser um arquivo PDF, JPG ou PNG.');
     }
 
     const reserva = await solicitarReservaMedicamento(

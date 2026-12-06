@@ -197,7 +197,7 @@ export default function PaginaMedicamentos() {
                   return (
                     <article
                       key={`${item.Clinica.CNPJ}-${item.Código}`}
-                      className={`${estilos.card}${
+                      className={`${estilos.card} ${
                         estaSelecionado ? estilos.cardSelecionado : ''
                       }`}
                     >
@@ -207,7 +207,7 @@ export default function PaginaMedicamentos() {
                             {item.Nome} ({item.Dosagem} mg)
                           </span>
                           <span
-                            className={`${estilos.badge}${
+                            className={`${estilos.badge} ${
                               item.ExigeReceita
                                 ? estilos.badgeReceitaObrigatoria
                                 : estilos.badgeSemReceita
@@ -359,9 +359,12 @@ export default function PaginaMedicamentos() {
                       <td>{reserva.DataReserva}</td>
                       <td>{reserva.PossuiReceita ? 'Anexada' : 'Não exigida'}</td>
                       <td>
-                        <span className={`${estilos.badge}${classeStatus(reserva.Status)}`}>
-                          {reserva.Status}
+                        <span className={`${estilos.badge} ${classeStatus(reserva.Status)}`}>
+                          {reserva.Status === 'Confirmada' ? 'Aprovada' : reserva.Status}
                         </span>
+                        {reserva.Status === 'Recusada' && reserva.Justificativa && (
+                          <div className={estilos.detalheTexto}>Motivo: {reserva.Justificativa}</div>
+                        )}
                       </td>
                     </tr>
                   ))}

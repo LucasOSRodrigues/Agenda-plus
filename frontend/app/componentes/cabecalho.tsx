@@ -24,6 +24,7 @@ const MENU = {
     { href: '/inicio', texto: 'Início' },
     { href: '/gerenciamento/horarios', texto: 'Horários' },
     { href: '/gerenciamento/solicitacoes', texto: 'Solicitações' },
+    { href: '/gerenciamento/medicamentos', texto: 'Medicamentos' },
     { href: '/', texto: 'Sair' },
   ],
   administracao: [

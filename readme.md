@@ -89,6 +89,15 @@ Com o PostgreSQL configurado, cadastro, login, horários e solicitações usam o
 | GET | `/gerenciamento/solicitacoes?Status=` | Solicitações de todos os pacientes para a secretária, com o nome do paciente (H08). `Status` opcional: `Pendente`, `Confirmada` ou `Recusada` |
 | PATCH | `/gerenciamento/solicitacoes/:codigo` | A secretária confirma ou recusa uma solicitação pendente (H08). Corpo: `{ "Status": "Confirmada" }` ou `{ "Status": "Recusada", "Justificativa": "..." }`. Confirmar reserva o horário e recusa as outras solicitações pendentes dele. Responde 400 (recusa sem justificativa), 404 ou 409 (já decidida, horário bloqueado, reservado ou que já passou). Com PostgreSQL configurado, exige login da secretaria |
 
+| GET | `/gerenciamento/estoque?CNPJ=` | Estoque de todas as clínicas para a secretária (H11), inclusive itens zerados, com `QuantidadePendente` (unidades em reservas pendentes). `CNPJ` opcional |
+| PATCH | `/gerenciamento/estoque` | Define a quantidade em estoque (H11). Corpo: `{ "Clinica": { "CNPJ": "..." }, "Medicamento": { "Código": 1 }, "Quantidade": 20 }` |
+| POST | `/gerenciamento/medicamentos` | Cadastra um medicamento no estoque de uma clínica (H11). Corpo: `{ "Nome": "...", "Dosagem": 500, "ExigeReceita": true, "Clinica": { "CNPJ": "..." }, "Quantidade": 20 }`. Medicamento com o mesmo nome e dosagem é reaproveitado. Responde 409 se ele já estiver no estoque da clínica |
+| GET | `/gerenciamento/reservas?Status=` | Reservas de todos os pacientes, com o nome do paciente e a validade da receita (H11). `Status` opcional: `Pendente`, `Confirmada` ou `Recusada` |
+| GET | `/gerenciamento/reservas/:numero/receita` | Abre a receita anexada (PDF, JPG ou PNG) |
+| PATCH | `/gerenciamento/reservas/:numero` | Aprova ou recusa uma reserva pendente (H11). Corpo: `{ "Status": "Confirmada" }` ou `{ "Status": "Recusada", "Justificativa": "..." }`. Aprovar dá baixa no estoque. Responde 409 se a reserva já foi avaliada, se falta estoque, ou se a receita exigida não foi anexada ou está vencida |
+
+As rotas de `/gerenciamento/estoque`, `/gerenciamento/medicamentos` e `/gerenciamento/reservas` exigem PostgreSQL e login da secretaria.
+
 Os erros voltam no formato `{ "erro": "mensagem" }`, com status 400 (dados inválidos), 404 (não encontrado) ou 409 (regra de negócio, ex.: horário indisponível).
 
 ## Como rodar o front-end
@@ -105,6 +114,8 @@ npm run dev
 O site fica disponível em `http://localhost:3000`. A variável `NEXT_PUBLIC_API_URL` do `.env` indica onde está a API (padrão `http://localhost:3001`). Se mudar a porta do back-end, atualize essa variável e o `FRONTEND_URL` do back-end.
 
 A tela de cadastro da equipe fica em `http://localhost:3000/administracao/equipe` (com PostgreSQL configurado, exige login de administrador).
+
+A tela de medicamentos da secretaria (cadastro, estoque e avaliação das reservas, H11) fica em `http://localhost:3000/gerenciamento/medicamentos` e exige login da secretaria.
 
 A tela em que a secretária confirma ou recusa as solicitações fica em `http://localhost:3000/gerenciamento/solicitacoes`, com link a partir do gerenciamento de horários (com PostgreSQL configurado, exige login da secretaria).
 

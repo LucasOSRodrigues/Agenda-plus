@@ -23,3 +23,17 @@ export function cpfValido(cpf: string): boolean {
 export function texto(valor: unknown): string {
   return typeof valor === 'string' ? valor.trim() : '';
 }
+
+const FORMATO_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+// Data de calendário de verdade no formato AAAA-MM-DD (2026-02-30 não vale)
+export function dataValida(data: string): boolean {
+  if (!FORMATO_DATA.test(data)) return false;
+  const d = new Date(`${data}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === data;
+}
+
+// Data de hoje no fuso da clínica, no formato AAAA-MM-DD
+export function dataDeHoje(): string {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+}

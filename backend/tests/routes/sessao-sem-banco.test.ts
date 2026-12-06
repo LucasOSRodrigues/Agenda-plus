@@ -20,6 +20,11 @@ describe('sem banco de dados', () => {
     expect(resposta.status).toBe(401);
   });
 
+  it('GET /gerenciamento/estoque responde 503, porque o estoque precisa do banco', async () => {
+    const resposta = await request(app).get('/gerenciamento/estoque');
+    expect(resposta.status).toBe(503);
+  });
+
   it('POST /logout responde 204 mesmo assim', async () => {
     const resposta = await request(app).post('/logout');
     expect(resposta.status).toBe(204);
