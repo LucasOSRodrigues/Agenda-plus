@@ -8,6 +8,7 @@ import rotasPacientes from './routes/pacientes.js';
 import rotasSessao from './routes/sessao.js';
 import rotasEquipe from './routes/equipe.js';
 import { rotasReservas } from './routes/reservas.js';
+import rotasEstoque from './routes/estoque.js';
 
 const app = express();
 
@@ -28,6 +29,7 @@ app.use(rotasPacientes);
 app.use(rotasSessao);
 app.use(rotasEquipe);
 app.use(rotasReservas);
+app.use(rotasEstoque);
 
 // Nenhuma rota atendeu à requisição
 app.use((_req, res) => {

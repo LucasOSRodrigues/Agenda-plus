@@ -186,4 +186,40 @@ export type ReservaDetalhada = {
   DataReserva: string; // AAAA-MM-DD
   Status: StatusReserva;
   PossuiReceita: boolean;
+  Justificativa: string; // motivo da recusa ('' quando não foi recusada)
+};
+
+// Item do estoque visto pela secretária (H11): inclui itens zerados
+// e quanto já está comprometido em reservas pendentes
+export type ItemEstoque = MedicamentoDisponivel & {
+  QuantidadePendente: number;
+};
+
+// Dados informados pela secretária ao cadastrar um medicamento no estoque de uma clínica (H11)
+// Se já existir um medicamento com o mesmo nome e dosagem, ele é reaproveitado
+export type DadosCadastroMedicamento = {
+  Nome: string;
+  Dosagem: number;
+  ExigeReceita: boolean;
+  Clinica: RefClinica;
+  Quantidade: number;
+};
+
+// Nova quantidade em estoque de um medicamento numa clínica (H11)
+export type AtualizacaoEstoque = {
+  Clinica: RefClinica;
+  Medicamento: RefMedicamento;
+  Quantidade: number;
+};
+
+// Decisão da secretária sobre uma reserva pendente (H11)
+// Recusar exige justificativa, que fica visível para o paciente
+export type DecisaoReserva =
+  | { Status: 'Confirmada' }
+  | { Status: 'Recusada'; Justificativa: string };
+
+// Reserva como volta para o gerenciamento da secretária
+export type ReservaGerenciamento = Omit<ReservaDetalhada, 'Paciente'> & {
+  Paciente: { Código: number; Nome: string };
+  DataValidadeReceita: string | null; // AAAA-MM-DD
 };

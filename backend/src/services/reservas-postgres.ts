@@ -14,9 +14,15 @@ function conexao() {
 
 export async function medicamentosDisponiveisNoBanco(cnpj?: string): Promise<MedicamentoDisponivel[]> {
   const { rows } = await conexao().query<{ dados: MedicamentoDisponivel }>(
-    `SELECT dados FROM web_medicamento
-     WHERE quantidade > 0 AND ($1::text IS NULL OR cnpj = $1)
-     ORDER BY dados->>'Nome', dados->'Clinica'->>'Nome'`,
+    // A quantidade mostrada ao paciente já desconta as reservas que aguardam a secretária
+    `SELECT wm.dados || jsonb_build_object('Quantidade', wm.quantidade - p.total) AS dados
+     FROM web_medicamento wm
+     CROSS JOIN LATERAL (
+       SELECT COALESCE(SUM(r.quantidadesolicitada), 0)::int AS total FROM reserva r
+       WHERE r.cnpj = wm.cnpj AND r.idmedicamento = wm.idmedicamento AND r.status = 'Em Analise'
+     ) p
+     WHERE wm.quantidade - p.total > 0 AND ($1::text IS NULL OR wm.cnpj = $1)
+     ORDER BY wm.dados->>'Nome', wm.dados->'Clinica'->>'Nome'`,
     [cnpj ?? null],
   );
   return rows.map(({ dados }) => dados);

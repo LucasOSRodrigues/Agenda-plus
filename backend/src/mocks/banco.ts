@@ -321,6 +321,7 @@ export function reservarMedicamentoNoMock(
     DataReserva: new Date().toISOString().slice(0, 10),
     Status: 'Pendente',
     PossuiReceita: Boolean(arquivoReceita),
+    Justificativa: '',
     ArquivoReceita: arquivoReceita,
     DataValidadeReceita: dados.DataValidadeReceita,
   };

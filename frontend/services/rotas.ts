@@ -22,4 +22,9 @@ export const ROTAS = {
   solicitacaoGerenciamento: (codigo: number) => `${API_URL}/gerenciamento/solicitacoes/${codigo}`,
   medicamentos: `${API_URL}/medicamentos`,
   reservas: `${API_URL}/reservas`,
+  estoqueGerenciamento: `${API_URL}/gerenciamento/estoque`,
+  medicamentosGerenciamento: `${API_URL}/gerenciamento/medicamentos`,
+  reservasGerenciamento: `${API_URL}/gerenciamento/reservas`,
+  reservaGerenciamento: (numero: number) => `${API_URL}/gerenciamento/reservas/${numero}`,
+  receitaReserva: (numero: number) => `${API_URL}/gerenciamento/reservas/${numero}/receita`,
 };
