@@ -82,6 +82,8 @@ Com o PostgreSQL configurado, cadastro, login, horários e solicitações usam o
 | GET | `/especialidades` | Opções do filtro de especialidade |
 | POST | `/pacientes` | Cadastra um paciente (H02). Corpo: `{ "Nome": "...", "CPF": "11 números", "E-mail": "...", "Telefone": "DDD + número", "DataNascimento": "AAAA-MM-DD", "Senha": "mín. 8 caracteres" }`. Responde 201 sem a senha; 400 (dados inválidos) ou 409 (CPF/e-mail já cadastrado) |
 | POST | `/equipe` | Cadastra um médico ou secretário (H14). Corpo: `{ "Papel": "Médico" ou "Secretário", "Nome": "...", "CPF": "11 números", "E-mail": "...", "Telefone": "DDD + número", "Senha": "mín. 8 caracteres" }`. Para médico, também `"CRM"` (números), `"UFCRM"` (ex.: `"MG"`) e `"Especialidade"`. Responde 201 sem a senha; 400 (dados inválidos) ou 409 (CPF, e-mail ou CRM já cadastrado). O médico cadastrado passa a aparecer em `/medicos`. Com PostgreSQL configurado, exige sessão de administrador e recebe DataNascimento, mais Salario para secretário |
+| GET | `/medico/agenda?Data=` | Atendimentos confirmados do médico logado (H12), com o nome do paciente. `Data` (AAAA-MM-DD) opcional; sem ela, devolve os de hoje em diante. Exige login de médico |
+| GET | `/medico/pacientes/:codigo` | Dados básicos do paciente (nome, data de nascimento, telefone, e-mail e CNS) (H13). Só para pacientes com atendimento confirmado com o médico logado; os outros respondem 404 |
 | GET | `/solicitacoes` | Solicitações do paciente logado |
 | GET | `/solicitacoes/chaves` | Chaves (`Médico-Data-HoraInicio`) dos horários já solicitados |
 | POST | `/solicitacoes` | Cria uma solicitação. Corpo: `{ "Médico": { "Código": 1 }, "Data": "AAAA-MM-DD", "HoraInicio": "HH:MM" }` |
@@ -107,6 +109,8 @@ O site fica disponível em `http://localhost:3000`. A variável `NEXT_PUBLIC_API
 A tela de cadastro da equipe fica em `http://localhost:3000/administracao/equipe` (com PostgreSQL configurado, exige login de administrador).
 
 A tela em que a secretária confirma ou recusa as solicitações fica em `http://localhost:3000/gerenciamento/solicitacoes`, com link a partir do gerenciamento de horários (com PostgreSQL configurado, exige login da secretaria).
+
+A agenda do médico (H12), com os dados básicos de cada paciente (H13), fica em `http://localhost:3000/medico/agenda` e exige login de médico. A conta de teste de médico está em `backend/database/contas-de-teste.ts`.
 
 As chamadas à API ficam em `frontend/services/`, e os caminhos ficam em `frontend/services/rotas.ts`. As páginas só usam as funções dos services.
 

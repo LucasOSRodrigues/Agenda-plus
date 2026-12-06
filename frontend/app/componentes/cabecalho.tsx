@@ -26,6 +26,10 @@ const MENU = {
     { href: '/gerenciamento/solicitacoes', texto: 'Solicitações' },
     { href: '/', texto: 'Sair' },
   ],
+  medico: [
+    { href: '/medico/agenda', texto: 'Minha agenda' },
+    { href: '/', texto: 'Sair' },
+  ],
   administracao: [
     { href: '/inicio', texto: 'Início' },
     { href: '/administracao/equipe', texto: 'Equipe' },

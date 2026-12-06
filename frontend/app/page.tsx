@@ -25,6 +25,7 @@ export default function LoginPage() {
       const { Papel } = await resposta.json();
       if (Papel === 'Administrador') router.replace('/administracao/equipe');
       else if (Papel === 'Secretário') router.replace('/gerenciamento/horarios');
+      else if (Papel === 'Médico') router.replace('/medico/agenda');
       else router.replace('/inicio');
     } catch (falha) {
       setErro(falha instanceof Error ? falha.message : 'Não foi possível entrar.');
