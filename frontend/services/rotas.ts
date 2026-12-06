@@ -15,6 +15,8 @@ export const ROTAS = {
   especialidades: `${API_URL}/especialidades`,
   pacientes: `${API_URL}/pacientes`,
   equipe: `${API_URL}/equipe`,
+  agendaMedico: `${API_URL}/medico/agenda`,
+  pacienteMedico: (codigo: number) => `${API_URL}/medico/pacientes/${codigo}`,
   solicitacoes: `${API_URL}/solicitacoes`,
   chavesSolicitadas: `${API_URL}/solicitacoes/chaves`,
   solicitacao: (codigo: number) => `${API_URL}/solicitacoes/${codigo}`,

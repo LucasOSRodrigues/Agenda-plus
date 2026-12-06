@@ -1,0 +1,42 @@
+/* Ficha do paciente aberta a partir de um atendimento (/medico/agenda) */
+
+.ficha {
+  margin-top: 8px;
+  padding: 12px 16px;
+  border-left: 4px solid #0097b2;
+  border-radius: 4px;
+  background: #f1f6f3;
+}
+
+.ficha p {
+  margin: 0;
+}
+
+.ficha dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.ficha dt {
+  color: #16484b;
+  font-weight: 700;
+}
+
+.ficha dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #33463f;
+}
+
+@media (max-width: 640px) {
+  .ficha dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ficha dd {
+    margin-bottom: 6px;
+  }
+}

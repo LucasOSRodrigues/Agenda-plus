@@ -5,6 +5,7 @@ import { ErroHttp } from './erros.js';
 import rotasHorarios from './routes/horarios.js';
 import rotasSolicitacoes from './routes/solicitacoes.js';
 import rotasPacientes from './routes/pacientes.js';
+import rotasMedico from './routes/medico.js';
 import rotasSessao from './routes/sessao.js';
 import rotasEquipe from './routes/equipe.js';
 import { rotasReservas } from './routes/reservas.js';
@@ -26,6 +27,7 @@ app.get('/health', (_req, res) => {
 app.use(rotasHorarios);
 app.use(rotasSolicitacoes);
 app.use(rotasPacientes);
+app.use(rotasMedico);
 app.use(rotasSessao);
 app.use(rotasEquipe);
 app.use(rotasReservas);

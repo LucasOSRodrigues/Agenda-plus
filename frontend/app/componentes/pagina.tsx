@@ -15,6 +15,7 @@ const ROTULO_AREA: Record<Area, string> = {
   acesso: '',
   paciente: 'Portal do paciente',
   secretaria: 'Secretaria',
+  medico: 'Portal do médico',
   administracao: 'Administração',
 };
 

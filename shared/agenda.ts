@@ -92,6 +92,10 @@ export type SolicitacaoGerenciamento = Omit<SolicitacaoDetalhada, 'Paciente'> & 
   Paciente: { Código: number; Nome: string };
 };
 
+// Atendimento da agenda do médico (H12): solicitação confirmada de um horário dele,
+// com o nome do paciente
+export type AtendimentoAgenda = SolicitacaoGerenciamento;
+
 // Filtros da busca de horários (vazio = não filtra)
 export type FiltrosHorarios = {
   CNPJ?: string;
@@ -113,6 +117,17 @@ export type Paciente = {
 // Dados informados pelo paciente ao se cadastrar (H02)
 // O Código é definido pelo sistema e a Senha nunca volta da API
 export type DadosCadastroPaciente = Omit<Paciente, 'Código'> & { Senha: string; CNS?: string };
+
+// Dados básicos do paciente que o médico vê a partir de um atendimento da sua agenda (H13)
+// Só o necessário para se preparar para a consulta: sem CPF e sem senha
+export type DadosBasicosPaciente = {
+  Código: number;
+  Nome: string;
+  DataNascimento: string; // AAAA-MM-DD
+  Telefone: string;
+  'E-mail': string;
+  CNS: string; // Cartão Nacional de Saúde
+};
 
 // Papéis dos usuários do sistema
 // O login (H01) vai usar o papel para decidir quais funções cada usuário vê
