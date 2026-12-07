@@ -145,7 +145,6 @@ Com o PostgreSQL, o teste de horários bloqueados e reservados é pulado, porque
 ## Integrantes
 
 - Arthur Mendes Torres
-- Felipe Guedes
 - Guilherme Nogueira Zanon
 - João Lucas Oliveira Silva Rodrigues
 - Luiz Fernando
